@@ -1,0 +1,16 @@
+{
+  "name": "akar-kp-journal",
+  "version": "1.0.0",
+  "description": "Dashboard Jurnal Akar KP — Catatan Kegiatan Kerja Praktik Kolaboratif Online dengan Visual Akar Menurun Estetik",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

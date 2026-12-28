@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akar KP — Jurnal Akar Kegiatan Kerja Praktik Tim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Subtle paper grain overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="17" fill="#EFE5D4" stroke="#C9B396" stroke-width="1.2" />
+            <path d="M18 6 C18 12, 16.5 16, 18.5 21 C20 25, 17 28.5, 18 31" stroke="#5C3D28" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M18 13 C14 14, 11 16.5, 9.5 19.5" stroke="#7C5438" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M18.2 17 C22 18, 25 20, 26.8 23" stroke="#7C5438" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M18 10 C21.5 8.2, 24 6.5, 25 4.8 C22.2 5.2, 19.6 6.8, 18 10 Z" fill="#5E7852" />
+            <path d="M17.4 11 C14 9.2, 11.8 7.5, 11 5.6 C13.6 6.1, 16 7.8, 17.4 11 Z" fill="#7A9468" />
+            <circle cx="9.5" cy="19.5" r="2.1" fill="#C25B3A" />
+            <circle cx="26.8" cy="23" r="2.1" fill="#C98E32" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Akar KP</span>
+          <span class="brand-sub">Jurnal Tim Kerja Praktik</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="sync-pill" id="syncPill" title="Sinkronisasi langsung antar teman">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Live</span>
+        </div>
+
+        <!-- Active Member Switcher -->
+        <div class="member-switcher-wrap">
+          <button class="btn btn-soft member-switcher-btn" id="memberSwitcherBtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="avatar-dot" id="activeMemberAvatar">RP</span>
+            <span class="member-switcher-label">
+              <small>Aktif sebagai</small>
+              <strong id="activeMemberName">Raka Pratama</strong>
+            </span>
+            <svg class="chevron" viewBox="0 0 20 20" width="16" height="16" fill="none">
+              <path d="M5.5 7.5L10 12L14.5 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div class="dropdown-menu" id="memberDropdown" hidden>
+            <div class="dropdown-header">Pilih namamu (tanpa login)</div>
+            <div class="dropdown-list" id="memberDropdownList"></div>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-add-btn" id="openAddMemberFromMenu">
+              <span>+ Tambah Anggota Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" id="shareBtn" type="button" title="Bagikan tautan ke teman KP">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <path d="M14 6.5a2.5 2.5 0 1 0-2.45-3 2.5 2.5 0 0 0 2.45 3ZM6 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm8 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.15 11.15l3.7 2.2M11.85 6.65l-3.7 2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hide-sm">Bagikan</span>
+        </button>
+
+        <button class="btn btn-ghost" id="exportMdBtn" type="button" title="Unduh logbook KP dalam format Markdown">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <path d="M10 3.5v9m0 0-3.2-3.2M10 12.5l3.2-3.2M4 15.5h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hide-md">Ekspor</span>
+        </button>
+
+        <button class="btn btn-primary" id="openNewNoteBtn" type="button">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>Tambah Catatan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell" id="top">
+    <!-- Hero & Soil Banner -->
+    <section class="hero-section">
+      <div class="hero-card">
+        <div class="hero-top-row">
+          <div class="hero-identity">
+            <div class="hero-eyebrow">
+              <span class="eyebrow-leaf" aria-hidden="true">✦</span>
+              <span id="groupPeriodBadge">Desember 2026 – Februari 2027</span>
+              <button class="icon-link-btn" id="editGroupBtn" type="button" title="Edit info kelompok KP">
+                Edit Info
+              </button>
+            </div>
+            <h1 class="hero-title" id="groupNameTitle">KP Kelompok 4 — Nusantara Digital</h1>
+            <p class="hero-meta">
+              <span id="groupCompanyText">PT Nusantara Digital Studio</span>
+              <span class="meta-sep">·</span>
+              <span id="groupDivisionText">Divisi Produk & Rekayasa Web</span>
+            </p>
+            <p class="hero-desc" id="groupDescText"></p>
+          </div>
+
+          <div class="hero-stats-grid" id="heroStatsGrid">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Team Summary Toggle & Drawer -->
+        <div class="hero-footer-bar">
+          <div class="team-avatars-strip">
+            <span class="strip-label">Tim KP:</span>
+            <div class="avatar-stack" id="teamAvatarStack"></div>
+            <button type="button" class="chip-add-member" id="quickAddMemberBtn">+ Anggota</button>
+          </div>
+
+          <div class="hero-footer-actions">
+            <button type="button" class="btn btn-soft btn-sm" id="toggleStatsBtn" aria-expanded="true">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+                <path d="M4 15.5V9.5M9.5 15.5V4.5M15 15.5v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span>Ringkasan & Statistik Tim</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-drawer" id="statsDrawer">
+          <div class="stats-drawer-grid">
+            <div class="stats-panel">
+              <h3 class="stats-panel-title">Kontribusi Anggota</h3>
+              <div class="member-bars" id="memberContributionBars"></div>
+            </div>
+            <div class="stats-panel">
+              <h3 class="stats-panel-title">Sebaran Kategori Kegiatan</h3>
+              <div class="category-distribution" id="categoryDistribution"></div>
+            </div>
+            <div class="stats-panel stats-panel-mood">
+              <h3 class="stats-panel-title">Suasana & Ritme Tim</h3>
+              <div class="mood-distribution" id="moodDistribution"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Ribbon -->
+      <div class="filter-bar">
+        <div class="filter-row">
+          <div class="filter-chips-scroll" id="memberFilterChips" role="group" aria-label="Filter berdasarkan anggota"></div>
+        </div>
+
+        <div class="filter-row filter-row-secondary">
+          <div class="filter-chips-scroll" id="categoryFilterChips" role="group" aria-label="Filter berdasarkan kategori"></div>
+
+          <div class="filter-controls-right">
+            <div class="search-box">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+                <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <input type="search" id="searchInput" placeholder="Cari judul, isi, atau tanggal..." autocomplete="off" />
+            </div>
+
+            <button type="button" class="btn btn-soft btn-sm" id="toggleDateFilterBtn">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+                <rect x="3.5" y="4.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M6.5 2.8v3M13.5 2.8v3M3.5 8.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span>Tanggal</span>
+            </button>
+
+            <div class="order-toggle" role="group" aria-label="Arah urutan akar">
+              <button type="button" class="order-btn active" data-order="asc" id="orderAscBtn" title="Kronologis dari hari pertama menurun ke bawah">
+                ↓ Akar Turun
+              </button>
+              <button type="button" class="order-btn" data-order="desc" id="orderDescBtn" title="Tanggal terbaru di atas">
+                ↑ Terbaru
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="date-filter-panel" id="dateFilterPanel" hidden>
+          <label class="date-field">
+            <span>Dari Tanggal</span>
+            <input type="date" id="filterDateFrom" />
+          </label>
+          <label class="date-field">
+            <span>Sampai Tanggal</span>
+            <input type="date" id="filterDateTo" />
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearFiltersBtn">Reset Semua Filter</button>
+        </div>
+
+        <div class="active-filter-status" id="activeFilterStatus" hidden></div>
+      </div>
+    </section>
+
+    <!-- Living Hanging Root Timeline Stage -->
+    <section class="timeline-stage" id="timelineStage" aria-label="Linimasa Akar Kegiatan KP">
+      <!-- Artistic Soil & Root Crown Origin -->
+      <div class="root-crown-header" id="rootCrownHeader">
+        <svg class="soil-crown-svg" viewBox="0 0 760 112" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DFCEB6" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#C6AE8E" stop-opacity="0.35" />
+            </linearGradient>
+            <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4A2E1C" />
+              <stop offset="50%" stop-color="#7A5236" />
+              <stop offset="100%" stop-color="#533522" />
+            </linearGradient>
+          </defs>
+          <!-- Soft earthy soil mound horizon -->
+          <path d="M24 44 Q180 28 380 34 Q580 28 736 44 Q620 56 380 54 Q140 56 24 44 Z" fill="url(#soilGrad)" />
+          <path d="M72 44 Q240 34 380 38 Q520 34 688 44" stroke="#A68B6B" stroke-width="1.2" stroke-dasharray="4 6" fill="none" opacity="0.65" />
+
+          <!-- Small surface sprouts & grasses -->
+          <path d="M366 36 C356 26, 344 19, 336 16 C348 16, 360 22, 369 34 Z" fill="#5E7852" />
+          <path d="M394 36 C404 25, 417 18, 426 15 C414 16, 403 22, 391 34 Z" fill="#6F8A61" />
+          <path d="M380 34 C378 22, 381 12, 386 6 C386 16, 384 24, 383 34 Z" fill="#879F74" />
+          <circle cx="348" cy="24" r="2.6" fill="#C25B3A" opacity="0.88" />
+          <circle cx="415" cy="22" r="2.2" fill="#C98E32" opacity="0.85" />
+
+          <!-- Lateral surface feeder roots spreading gracefully left & right -->
+          <path d="M370 46 C328 48, 286 55, 244 68 C220 75, 198 73, 174 82" stroke="#8C6446" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.7" />
+          <path d="M276 58 C260 66, 250 76, 238 88" stroke="#9E7657" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.55" />
+          <path d="M390 46 C432 49, 476 57, 518 69 C544 76, 566 74, 592 84" stroke="#8C6446" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.7" />
+          <path d="M482 59 C498 68, 508 78, 520 90" stroke="#9E7657" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.55" />
+
+          <!-- Central gnarled root collar seamlessly entering spine at x=380, y=112 -->
+          <path d="M352 36 C362 48, 366 68, 371 86 C374 96, 376 105, 376 112 L384 112 C384 105, 386 96, 389 86 C394 68, 398 48, 408 36 Z" fill="url(#trunkGrad)" />
+          <path d="M377 44 C379 66, 380 88, 380 112" stroke="#A97C59" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+        </svg>
+        <div class="crown-caption" id="crownCaption">Pangkal Akar Kegiatan KP</div>
+      </div>
+
+      <!-- Dynamic SVG Root System (braided spine, date knots, curved card branches, leaves) -->
+      <svg class="root-canvas-svg" id="rootCanvasSvg" aria-hidden="true"></svg>
+
+      <!-- Rendered Date Groups & Hanging Note Cards -->
+      <div class="timeline-nodes" id="timelineNodes"></div>
+
+      <!-- Bottom Growing Tip CTA -->
+      <div class="root-tip-footer" id="rootTipFooter">
+        <div class="root-tip-ornament" aria-hidden="true">
+          <svg viewBox="0 0 120 56" width="120" height="56" fill="none">
+            <path d="M60 0 C60 18, 56 30, 60 44 C62 49, 60 53, 60 55" stroke="#5C3D28" stroke-width="4.2" stroke-linecap="round" />
+            <path d="M59 18 C47 26, 38 35, 31 48" stroke="#855C3F" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M61 22 C73 30, 82 38, 88 50" stroke="#855C3F" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M60 8 C67 4, 73 4, 78 7 C72 11, 66 12, 60 8 Z" fill="#5E7852" />
+            <circle cx="31" cy="48" r="2.2" fill="#C25B3A" opacity="0.8" />
+            <circle cx="88" cy="50" r="2.2" fill="#C98E32" opacity="0.8" />
+          </svg>
+        </div>
+        <button type="button" class="btn btn-root-tip" id="bottomAddNoteBtn">
+          <span class="tip-plus">+</span>
+          <span>Tumbuhkan Catatan Baru di Sini</span>
+        </button>
+        <p class="root-tip-hint">Catatanmu akan otomatis tersambung ke jalinan akar tim secara langsung.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Quick Action / Jump Pill -->
+  <div class="floating-controls" id="floatingControls">
+    <button type="button" class="fab-mini" id="jumpEdgeBtn" title="Lompat ke catatan paling baru">
+      <span>↓ Terbaru</span>
+    </button>
+    <button type="button" class="fab-add" id="fabAddBtn" title="Tambah catatan kegiatan KP baru">
+      <span>+</span>
+      <span class="fab-label">Catatan</span>
+    </button>
+  </div>
+
+  <!-- MODAL: Create / Edit Note -->
+  <div class="modal-backdrop" id="noteModalBackdrop" hidden>
+    <div class="modal-sheet modal-sheet-lg" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Jurnal Akar KP</span>
+          <h2 id="noteModalTitle">Tambah Catatan Kegiatan</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="noteModalBackdrop" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="noteForm" class="modal-form">
+        <input type="hidden" id="noteEditId" value="" />
+        <div class="form-row-2">
+          <label class="field">
+            <span>Tanggal Kegiatan *</span>
+            <div class="input-with-action">
+              <input type="date" id="noteDateInput" required />
+              <button type="button" class="mini-pill-btn" id="setTodayBtn">Hari ini</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>Ditulis Oleh *</span>
+            <select id="noteAuthorSelect" required></select>
+          </label>
+        </div>
+
+        <div class="quick-new-author-row" id="quickNewAuthorRow" hidden>
+          <label class="field">
+            <span>Nama Teman Baru</span>
+            <input type="text" id="quickNewAuthorName" placeholder="Contoh: Bagas Wibowo" maxlength="60" />
+          </label>
+          <label class="field">
+            <span>Peran / Divisi (opsional)</span>
+            <input type="text" id="quickNewAuthorRole" placeholder="Contoh: Frontend / Dokumentasi" maxlength="50" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Judul Kegiatan *</span>
+          <input type="text" id="noteTitleInput" placeholder="Misal: Integrasi API absensi & diskusi alur laporan" maxlength="140" required />
+        </label>
+
+        <label class="field">
+          <span>Cerita / Detail Kegiatan KP *</span>
+          <textarea id="noteContentInput" rows="5" placeholder="Tulis apa saja yang dikerjakan hari ini, kendala yang ditemui, atau rencana besok..." maxlength="4000" required></textarea>
+        </label>
+
+        <div class="field">
+          <span>Kategori Kegiatan</span>
+          <div class="selectable-chips" id="categoryPicker"></div>
+        </div>
+
+        <div class="field">
+          <span>Suasana / Mood KP</span>
+          <div class="selectable-chips" id="moodPicker"></div>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>Link Lampiran (opsional)</span>
+            <input type="url" id="noteLinkUrlInput" placeholder="https://docs.google.com/..." maxlength="500" />
+          </label>
+          <label class="field">
+            <span>Label Link (opsional)</span>
+            <input type="text" id="noteLinkLabelInput" placeholder="Misal: Dokumen Laporan / Figma" maxlength="80" />
+          </label>
+        </div>
+
+        <div class="field">
+          <span>Foto Dokumentasi (opsional)</span>
+          <div class="photo-upload-box" id="photoUploadBox">
+            <input type="file" id="notePhotoInput" accept="image/*" hidden />
+            <div class="photo-upload-empty" id="photoUploadEmpty">
+              <button type="button" class="btn btn-soft btn-sm" id="triggerPhotoUploadBtn">
+                Pilih Foto Kegiatan
+              </button>
+              <span class="photo-hint">JPG/PNG/WEBP — otomatis dikompresi agar ringan dibuka teman-teman</span>
+            </div>
+            <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
+              <img id="photoPreviewImg" alt="Preview foto kegiatan" />
+              <button type="button" class="btn-remove-photo" id="removePhotoBtn">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="noteModalBackdrop">Batal</button>
+          <button type="submit" class="btn btn-primary" id="saveNoteSubmitBtn">Simpan ke Akar KP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Member -->
+  <div class="modal-backdrop" id="memberModalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Kolaborasi Tim</span>
+          <h2 id="memberModalTitle">Tambah Anggota KP</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="memberModalBackdrop" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="memberForm" class="modal-form">
+        <label class="field">
+          <span>Nama Lengkap / Panggilan *</span>
+          <input type="text" id="memberNameInput" placeholder="Contoh: Bagas Pratama" maxlength="60" required />
+        </label>
+
+        <label class="field">
+          <span>Peran / Fokus KP</span>
+          <input type="text" id="memberRoleInput" placeholder="Contoh: UI/UX, Backend, Lapangan, Laporan" maxlength="50" />
+        </label>
+
+        <div class="field">
+          <span>Warna Identitas Akar</span>
+          <div class="color-swatches" id="memberColorSwatches"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="memberModalBackdrop">Batal</button>
+          <button type="submit" class="btn btn-primary">Gabung ke Tim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Group Settings -->
+  <div class="modal-backdrop" id="groupModalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Pengaturan Jurnal</span>
+          <h2 id="groupModalTitle">Info Kelompok KP</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="groupModalBackdrop" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="groupForm" class="modal-form">
+        <label class="field">
+          <span>Nama Kelompok / Jurnal KP *</span>
+          <input type="text" id="groupNameInput" maxlength="120" required />
+        </label>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>Tempat / Perusahaan KP</span>
+            <input type="text" id="groupCompanyInput" maxlength="120" />
+          </label>
+          <label class="field">
+            <span>Divisi / Bagian</span>
+            <input type="text" id="groupDivisionInput" maxlength="120" />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>Periode KP</span>
+            <input type="text" id="groupPeriodInput" placeholder="Misal: Des 2026 – Feb 2027" maxlength="80" />
+          </label>
+          <label class="field">
+            <span>Tanggal Mulai KP (Hari ke-1)</span>
+            <input type="date" id="groupStartDateInput" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Deskripsi Singkat</span>
+          <textarea id="groupDescInput" rows="3" maxlength="400"></textarea>
+        </label>
+
+        <div class="modal-actions modal-actions-split">
+          <div class="danger-zone-inline">
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="clearAllNotesBtn">
+              Kosongkan Catatan Contoh
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="restoreDemoBtn">
+              Muat Contoh Lagi
+            </button>
+          </div>
+          <div class="modal-actions-right">
+            <button type="button" class="btn btn-ghost" data-close-modal="groupModalBackdrop">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Info</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Share to Friends -->
+  <div class="modal-backdrop" id="shareModalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Akses Bersama</span>
+          <h2 id="shareModalTitle">Bagikan Jurnal ke Teman KP</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="shareModalBackdrop" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-form">
+        <p class="share-intro">
+          Semua teman yang membuka tautan di bawah ini bisa langsung melihat jalinan akar kegiatan secara <strong>real-time</strong>, memilih nama mereka, menambahkan catatan baru, serta memberi reaksi & balasan — tanpa perlu daftar akun.
+        </p>
+
+        <div class="share-link-box">
+          <input type="text" id="shareUrlInput" readonly />
+          <button type="button" class="btn btn-primary" id="copyShareUrlBtn">Salin Link</button>
+        </div>
+
+        <div class="share-tip-card">
+          <strong>Ingin diakses dari mana saja (luar jaringan Wi-Fi)?</strong>
+          <p>
+            Aplikasi ini sudah siap online! Kamu bisa deploy gratis dalam 2 menit ke <strong>Render</strong>, <strong>Railway</strong>, atau <strong>Fly.io</strong> (panduan lengkap ada di file <code>README.md</code>).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div class="lightbox-backdrop" id="lightboxBackdrop" hidden>
+    <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Tutup foto">&times;</button>
+    <img id="lightboxImg" alt="Dokumentasi kegiatan KP" />
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
