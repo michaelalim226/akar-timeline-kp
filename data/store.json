@@ -225,6 +225,23 @@
       "comments": [],
       "createdAt": "2026-12-28T04:15:00.000Z",
       "updatedAt": "2026-12-28T04:15:00.000Z"
+    },
+    {
+      "id": "note_my81fvph_6a1580",
+      "date": "2026-12-01",
+      "title": "Penerimaan KP",
+      "content": "Surat Kp turun",
+      "authorId": "mem_dimas",
+      "category": "Project",
+      "mood": "produktif",
+      "linkUrl": "",
+      "linkLabel": "",
+      "photoUrl": "",
+      "reactions": {},
+      "comments": [],
+      "createdAt": "2026-12-29T01:39:19.494Z",
+      "updatedAt": "2026-12-29T01:39:19.494Z"
     }
-  ]
+  ],
+  "dateHighlights": {}
 }
