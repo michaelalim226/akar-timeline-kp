@@ -180,15 +180,15 @@
     },
     {
       "id": "note_6",
-      "date": "2026-12-24",
-      "title": "Debugging Sinkronisasi Data & Pengujian Skenario Batas",
-      "content": "Menemukan isu zona waktu UTC vs WIB saat pergantian hari pukul 00.00. Sudah diperbaiki dengan normalisasi tanggal lokal YYYY-MM-DD dan ditambah 14 kasus uji manual untuk filter ganda.",
+      "date": "2026-12-28",
+      "title": "Survey lokasi projek",
+      "content": "survey ke lokasi projek yang akan dikerjakan",
       "authorId": "mem_dimas",
-      "category": "Project",
+      "category": "Lapangan",
       "mood": "problem_solving",
       "linkUrl": "",
       "linkLabel": "",
-      "photoUrl": "",
+      "photoUrl": "/uploads/kp_my83ciqe_73674bdd.jpg",
       "reactions": {
         "💡": [
           "Raka Pratama"
@@ -210,7 +210,12 @@
         }
       ],
       "createdAt": "2026-12-24T13:00:00.000Z",
-      "updatedAt": "2026-12-24T13:00:00.000Z"
+      "updatedAt": "2026-12-29T02:32:45.110Z",
+      "photos": [
+        "/uploads/kp_my83ciqe_73674bdd.jpg",
+        "/uploads/kp_my83cjhm_2661ae0e.jpg",
+        "/uploads/kp_my83ckan_237f80e1.jpg"
+      ]
     },
     {
       "id": "note_7",
