@@ -96,15 +96,15 @@
     },
     {
       "id": "note_3",
-      "date": "2026-12-17",
-      "title": "Observasi Lapangan di Divisi Operasional & Wawancara User",
-      "content": "Turun langsung ke ruang operasional untuk melihat bagaimana staf mencatat distribusi harian. Ternyata masih banyak rekap manual di spreadsheet terpisah.\n\n• 3 bottleneck utama ditemukan di proses verifikasi\n• User butuh ringkasan harian yang cepat difilter per tanggal",
+      "date": "2026-12-02",
+      "title": "Induksi Part 2",
+      "content": "Materi zoom",
       "authorId": "mem_sinta",
-      "category": "Lapangan",
+      "category": "Rapat",
       "mood": "kompak",
       "linkUrl": "",
       "linkLabel": "",
-      "photoUrl": "",
+      "photoUrl": "/uploads/kp_my82b0ds_77685fb1.jpg",
       "reactions": {
         "👏": [
           "Raka Pratama",
@@ -124,7 +124,7 @@
         }
       ],
       "createdAt": "2026-12-17T15:10:00.000Z",
-      "updatedAt": "2026-12-17T15:10:00.000Z"
+      "updatedAt": "2026-12-29T02:03:33.073Z"
     },
     {
       "id": "note_4",
