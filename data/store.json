@@ -296,6 +296,23 @@
       "comments": [],
       "createdAt": "2026-12-29T02:19:06.413Z",
       "updatedAt": "2026-12-29T02:19:06.413Z"
+    },
+    {
+      "id": "note_my82zsbc_4ad2ce",
+      "date": "2026-12-23",
+      "title": "tes",
+      "content": "tes",
+      "authorId": "mem_raka",
+      "category": "Project",
+      "mood": "produktif",
+      "linkUrl": "",
+      "linkLabel": "",
+      "photos": [],
+      "photoUrl": "",
+      "reactions": {},
+      "comments": [],
+      "createdAt": "2026-12-29T02:22:47.832Z",
+      "updatedAt": "2026-12-29T02:22:47.832Z"
     }
   ],
   "dateHighlights": {}
