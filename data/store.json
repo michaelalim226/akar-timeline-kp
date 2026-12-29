@@ -44,15 +44,15 @@
   "notes": [
     {
       "id": "note_1",
-      "date": "2026-12-14",
-      "title": "Hari Pertama KP: Onboarding & Setup Workspace Tim",
-      "content": "Kenalan dengan mentor lapangan (Kak Farhan) dan tim produk. Kami langsung setup repository Git bersama, akses staging server, serta menyepakati ritme standup singkat tiap pagi jam 09.00 WIB.\n\nTarget minggu pertama: pahami arsitektur aplikasi internal dan alur pencatatan operasional.",
+      "date": "2026-12-21",
+      "title": "Hari Pertama cuy",
+      "content": "- berkenalan dengan rekan magang di kantor dan budaya bekerjanya",
       "authorId": "mem_raka",
-      "category": "Rapat",
+      "category": "Lapangan",
       "mood": "semangat",
       "linkUrl": "",
       "linkLabel": "",
-      "photoUrl": "",
+      "photoUrl": "/uploads/kp_my81zgql_3277b840.jpg",
       "reactions": {
         "🔥": [
           "Nadya Kusuma",
@@ -71,7 +71,7 @@
         }
       ],
       "createdAt": "2026-12-14T09:30:00.000Z",
-      "updatedAt": "2026-12-14T09:30:00.000Z"
+      "updatedAt": "2026-12-29T01:54:34.425Z"
     },
     {
       "id": "note_2",
