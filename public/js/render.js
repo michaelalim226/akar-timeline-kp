@@ -86,7 +86,7 @@ export function formatShortDateIndonesian(ymd) {
 }
 
 export function calculateKpDay(startDateYmd, targetYmd) {
-  const s = parseYMD(startYmd);
+  const s = parseYMD(startDateYmd);
   const t = parseYMD(targetYmd);
   if (!s || !t) return null;
   const diffDays = Math.round((t - s) / (1000 * 60 * 60 * 24)) + 1;
