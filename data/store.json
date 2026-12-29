@@ -241,6 +241,22 @@
       "comments": [],
       "createdAt": "2026-12-29T01:39:19.494Z",
       "updatedAt": "2026-12-29T01:39:19.494Z"
+    },
+    {
+      "id": "note_my82d8sl_39fd70",
+      "date": "2026-12-29",
+      "title": "mancing",
+      "content": "mancing asik",
+      "authorId": "mem_raka",
+      "category": "Riset",
+      "mood": "semangat",
+      "linkUrl": "",
+      "linkLabel": "",
+      "photoUrl": "",
+      "reactions": {},
+      "comments": [],
+      "createdAt": "2026-12-29T02:05:16.101Z",
+      "updatedAt": "2026-12-29T02:05:16.101Z"
     }
   ],
   "dateHighlights": {}
