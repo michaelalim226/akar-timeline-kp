@@ -308,19 +308,22 @@
     {
       "id": "note_my82zsbc_4ad2ce",
       "date": "2026-12-23",
-      "title": "tes",
-      "content": "tes",
+      "title": "Mengambil data strawberry dan Zoom KP",
+      "content": "- melakukan pengambilan data pH air nutrisi dan rekaman pertumbuhan tanaman strawberry\n- sosialisasi pembekalan KP",
       "authorId": "mem_raka",
-      "category": "Project",
-      "mood": "produktif",
+      "category": "Riset",
+      "mood": "kompak",
       "linkUrl": "",
       "linkLabel": "",
-      "photos": [],
-      "photoUrl": "",
+      "photos": [
+        "/uploads/kp_my839xlm_e1a3b1c2.jpg",
+        "/uploads/kp_my839yee_f4718da0.jpg"
+      ],
+      "photoUrl": "/uploads/kp_my839xlm_e1a3b1c2.jpg",
       "reactions": {},
       "comments": [],
       "createdAt": "2026-12-29T02:22:47.832Z",
-      "updatedAt": "2026-12-29T02:22:47.832Z"
+      "updatedAt": "2026-12-29T02:30:43.545Z"
     }
   ],
   "dateHighlights": {}
