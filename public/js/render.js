@@ -334,6 +334,13 @@ export function renderTimeline(container, state, groupedDates, options) {
       const kpDay = calculateKpDay(state.group.startDate, group.date);
       const dayBadge = kpDay && kpDay > 0 ? `Hari ke-${kpDay} KP` : formatShortDateIndonesian(group.date);
       const noteWord = group.notes.length === 1 ? '1 catatan' : `${group.notes.length} catatan`;
+      const highlight = state.dateHighlights?.[group.date];
+      const hasDatePhoto = Boolean(highlight?.photoUrl || group.notes.some((n) => n.photoUrl));
+      const hasDateSummary = Boolean(highlight?.summary);
+      const hasDateExtra = hasDatePhoto || hasDateSummary;
+      const dateIndicatorHtml = hasDateExtra
+        ? `<span class="date-knot-indicator" title="${hasDatePhoto ? 'Ada foto & penjelasan — klik untuk melihat' : 'Ada penjelasan tanggal — klik untuk melihat'}">${hasDatePhoto ? '📷' : '📝'}</span>`
+        : '';
 
       const notesHtml = group.notes
         .map((note) => {
@@ -520,11 +527,20 @@ export function renderTimeline(container, state, groupedDates, options) {
       return `
         <div class="date-knot-group" data-date="${escapeHtml(group.date)}">
           <div class="date-knot-row">
-            <div class="date-knot-pill">
-              <span class="knot-seed" aria-hidden="true"></span>
-              <span class="date-knot-text">${escapeHtml(formatDateIndonesian(group.date))}</span>
-              <span class="date-knot-day">${escapeHtml(dayBadge)}</span>
-              <span class="date-knot-count">· ${noteWord}</span>
+            <div class="date-knot-pill ${hasDateExtra ? 'has-highlight' : ''}">
+              <button
+                type="button"
+                class="date-knot-trigger"
+                data-action="open-date-detail"
+                data-date="${escapeHtml(group.date)}"
+                title="Klik untuk lihat ringkasan & foto tanggal ${escapeHtml(formatDateIndonesian(group.date))}"
+              >
+                <span class="knot-seed" aria-hidden="true"></span>
+                <span class="date-knot-text">${escapeHtml(formatDateIndonesian(group.date))}</span>
+                <span class="date-knot-day">${escapeHtml(dayBadge)}</span>
+                <span class="date-knot-count">· ${noteWord}</span>
+                ${dateIndicatorHtml}
+              </button>
               <button
                 type="button"
                 class="date-quick-add"
@@ -567,6 +583,11 @@ export function buildMarkdownReport(state) {
     const kpDay = calculateKpDay(state.group.startDate, group.date);
     const dayLabel = kpDay && kpDay > 0 ? ` (Hari ke-${kpDay} KP)` : '';
     lines.push(`## ${formatDateIndonesian(group.date)}${dayLabel}`);
+    const highlight = state.dateHighlights?.[group.date];
+    if (highlight?.summary) {
+      lines.push('');
+      lines.push(`> ${highlight.summary.replace(/\n/g, '\n> ')}`);
+    }
     lines.push('');
     for (const note of group.notes) {
       const author = memberMap.get(note.authorId);

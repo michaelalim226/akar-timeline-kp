@@ -215,6 +215,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  cursor: pointer;
+  user-select: none;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--sage-dark);
@@ -995,18 +997,56 @@ body {
 .date-knot-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 16px 8px 12px;
+  gap: 8px;
+  padding: 5px 10px 5px 8px;
   background: linear-gradient(180deg, #fdfaf3 0%, #f3e8d6 100%);
   border: 2px solid var(--bark-mid);
   border-radius: var(--radius-pill);
   box-shadow: 0 6px 18px rgba(75, 47, 30, 0.14), 0 0 0 5px rgba(244, 237, 224, 0.92);
   position: relative;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .date-knot-pill:hover {
   transform: translateY(-1px);
+  border-color: var(--terracotta);
+  box-shadow: 0 8px 22px rgba(75, 47, 30, 0.18), 0 0 0 5px rgba(244, 237, 224, 0.96);
+}
+
+.date-knot-pill.has-highlight {
+  border-color: var(--terracotta-dark);
+}
+
+.date-knot-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 6px 3px 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  transition: background 0.15s ease;
+}
+
+.date-knot-trigger:hover {
+  background: rgba(194, 91, 58, 0.08);
+}
+
+.date-knot-trigger:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+
+.date-knot-indicator {
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--terracotta-soft);
+  border: 1px solid rgba(194, 91, 58, 0.25);
 }
 
 .knot-seed {
@@ -2074,6 +2114,105 @@ body {
   }
 }
 
+/* Date Knot Detail Modal */
+.date-detail-view {
+  gap: 14px;
+}
+
+.date-detail-photo-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-warm);
+  background: var(--bg-soft);
+  cursor: zoom-in;
+}
+
+.date-detail-photo-wrap[hidden] {
+  display: none;
+}
+
+.date-detail-photo-wrap img {
+  display: block;
+  width: 100%;
+  max-height: 290px;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.date-detail-photo-wrap:hover img {
+  transform: scale(1.02);
+}
+
+.date-detail-summary {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  white-space: pre-line;
+  word-break: break-word;
+  background: rgba(244, 237, 224, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.date-detail-summary.is-empty {
+  color: var(--ink-muted);
+  font-style: italic;
+  background: rgba(244, 237, 224, 0.35);
+}
+
+.date-detail-notes-meta {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.date-gallery-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-gallery-block[hidden] {
+  display: none;
+}
+
+.date-gallery-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bark-mid);
+}
+
+.date-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.date-gallery-thumb {
+  border: 1px solid var(--border-warm);
+  border-radius: 9px;
+  overflow: hidden;
+  padding: 0;
+  background: var(--bg-soft);
+  aspect-ratio: 1 / 1;
+  cursor: zoom-in;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.date-gallery-thumb:hover {
+  transform: translateY(-2px);
+  border-color: var(--terracotta);
+}
+
+.date-gallery-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 @media (max-width: 859px) {
   .topbar-inner {
     padding: 10px 14px;
@@ -2098,7 +2237,11 @@ body {
   .date-knot-pill {
     flex-wrap: wrap;
     gap: 6px;
-    padding: 7px 12px;
+    padding: 5px 10px;
+  }
+  .date-knot-trigger {
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .note-branch-row.side-left,
   .note-branch-row.side-right {

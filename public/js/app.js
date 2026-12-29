@@ -6,6 +6,8 @@ import {
   MEMBER_COLOR_SWATCHES,
   escapeHtml,
   getTodayYMD,
+  formatDateIndonesian,
+  calculateKpDay,
   groupNotesByDate,
   renderHeroStats,
   renderTeamStatsDrawer,
@@ -20,6 +22,7 @@ const state = {
   group: {},
   members: [],
   notes: [],
+  dateHighlights: {},
   activeMemberId: localStorage.getItem(STORAGE_MEMBER_KEY) || '',
   filters: {
     memberId: 'all',
@@ -36,6 +39,9 @@ const state = {
   selectedFormMood: 'produktif',
   pendingPhotoData: '',
   pendingPhotoRemoved: false,
+  activeDateDetail: '',
+  pendingDatePhotoData: '',
+  pendingDatePhotoRemoved: false,
   selectedMemberColor: MEMBER_COLOR_SWATCHES[0]
 };
 
@@ -136,6 +142,30 @@ const dom = {
   shareModalBackdrop: document.getElementById('shareModalBackdrop'),
   shareUrlInput: document.getElementById('shareUrlInput'),
   copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
+
+  // Date Knot Detail Modal
+  dateModalBackdrop: document.getElementById('dateModalBackdrop'),
+  dateModalEyebrow: document.getElementById('dateModalEyebrow'),
+  dateModalTitle: document.getElementById('dateModalTitle'),
+  dateViewSection: document.getElementById('dateViewSection'),
+  dateDetailPhotoWrap: document.getElementById('dateDetailPhotoWrap'),
+  dateDetailPhotoImg: document.getElementById('dateDetailPhotoImg'),
+  dateDetailSummary: document.getElementById('dateDetailSummary'),
+  dateDetailNotesMeta: document.getElementById('dateDetailNotesMeta'),
+  dateGalleryBlock: document.getElementById('dateGalleryBlock'),
+  dateGalleryGrid: document.getElementById('dateGalleryGrid'),
+  dateAddNoteBtn: document.getElementById('dateAddNoteBtn'),
+  openDateEditBtn: document.getElementById('openDateEditBtn'),
+  dateEditForm: document.getElementById('dateEditForm'),
+  dateSummaryInput: document.getElementById('dateSummaryInput'),
+  datePhotoInput: document.getElementById('datePhotoInput'),
+  triggerDatePhotoUploadBtn: document.getElementById('triggerDatePhotoUploadBtn'),
+  datePhotoUploadEmpty: document.getElementById('datePhotoUploadEmpty'),
+  datePhotoPreviewWrap: document.getElementById('datePhotoPreviewWrap'),
+  datePhotoPreviewImg: document.getElementById('datePhotoPreviewImg'),
+  removeDatePhotoBtn: document.getElementById('removeDatePhotoBtn'),
+  cancelDateEditBtn: document.getElementById('cancelDateEditBtn'),
+  saveDateHighlightBtn: document.getElementById('saveDateHighlightBtn'),
 
   // Lightbox & Toast
   lightboxBackdrop: document.getElementById('lightboxBackdrop'),
@@ -330,25 +360,43 @@ function renderCurrentTimelineOnly() {
   });
 }
 
-async function refreshFromServer(showSyncToast = false, syncAction = '') {
+function applyFreshState(fresh) {
+  state.group = fresh.group;
+  state.members = fresh.members;
+  state.notes = fresh.notes;
+  state.dateHighlights = fresh.dateHighlights || {};
+  renderAll();
+}
+
+function showSyncToast(syncAction) {
+  const mapMsg = {
+    note_created: 'Teman menambahkan catatan baru ke akar KP!',
+    note_updated: 'Catatan kegiatan diperbarui.',
+    note_deleted: 'Sebuah catatan dihapus.',
+    reaction_updated: 'Reaksi tim diperbarui.',
+    comment_added: 'Ada balasan baru dari teman tim!',
+    member_added: 'Anggota baru bergabung ke jurnal KP.',
+    group_updated: 'Info kelompok KP diperbarui.',
+    date_updated: 'Foto & penjelasan tanggal diperbarui.'
+  };
+  if (mapMsg[syncAction]) showToast(mapMsg[syncAction], 2400);
+}
+
+// Jangan re-render linimasa saat user sedang mengetik balasan di kartu.
+function isTypingInTimeline() {
+  const el = document.activeElement;
+  return Boolean(
+    el &&
+    dom.timelineNodes.contains(el) &&
+    /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)
+  );
+}
+
+async function refreshFromServer(showToastOnSync = false, syncAction = '') {
   try {
     const fresh = await api.getState();
-    state.group = fresh.group;
-    state.members = fresh.members;
-    state.notes = fresh.notes;
-    renderAll();
-    if (showSyncToast) {
-      const mapMsg = {
-        note_created: 'Teman menambahkan catatan baru ke akar KP!',
-        note_updated: 'Catatan kegiatan diperbarui.',
-        note_deleted: 'Sebuah catatan dihapus.',
-        reaction_updated: 'Reaksi tim diperbarui.',
-        comment_added: 'Ada balasan baru dari teman tim!',
-        member_added: 'Anggota baru bergabung ke jurnal KP.',
-        group_updated: 'Info kelompok KP diperbarui.'
-      };
-      if (mapMsg[syncAction]) showToast(mapMsg[syncAction], 2400);
-    }
+    applyFreshState(fresh);
+    if (showToastOnSync) showSyncToast(syncAction);
   } catch (err) {
     console.error('Failed to fetch state:', err);
   }
@@ -501,6 +549,90 @@ function openLightbox(url, caption = '') {
   dom.lightboxCaption.textContent = caption;
   dom.lightboxBackdrop.hidden = false;
   document.body.style.overflow = 'hidden';
+}
+
+function updateDatePhotoPreview(src) {
+  if (src) {
+    dom.datePhotoUploadEmpty.hidden = true;
+    dom.datePhotoPreviewWrap.hidden = false;
+    dom.datePhotoPreviewImg.src = src;
+  } else {
+    dom.datePhotoUploadEmpty.hidden = false;
+    dom.datePhotoPreviewWrap.hidden = true;
+    dom.datePhotoPreviewImg.removeAttribute('src');
+  }
+}
+
+function renderDateModalView(dateYmd) {
+  const kpDay = calculateKpDay(state.group.startDate, dateYmd);
+  const highlight = state.dateHighlights?.[dateYmd] || {};
+  const dayNotes = state.notes.filter((n) => n.date === dateYmd);
+  const notePhotos = dayNotes.filter((n) => n.photoUrl).map((n) => ({ url: n.photoUrl, title: n.title }));
+
+  dom.dateModalEyebrow.textContent = kpDay && kpDay > 0 ? `Simpul Akar · Hari ke-${kpDay} KP` : 'Simpul Tanggal KP';
+  dom.dateModalTitle.textContent = formatDateIndonesian(dateYmd);
+
+  if (highlight.photoUrl) {
+    dom.dateDetailPhotoWrap.hidden = false;
+    dom.dateDetailPhotoImg.src = highlight.photoUrl;
+    dom.dateDetailPhotoImg.alt = `Foto tanggal ${formatDateIndonesian(dateYmd)}`;
+  } else {
+    dom.dateDetailPhotoWrap.hidden = true;
+    dom.dateDetailPhotoImg.removeAttribute('src');
+  }
+
+  if (highlight.summary) {
+    dom.dateDetailSummary.textContent = highlight.summary;
+    dom.dateDetailSummary.classList.remove('is-empty');
+  } else if (dayNotes.length > 0) {
+    dom.dateDetailSummary.textContent = `Belum ada penjelasan singkat khusus untuk tanggal ini. Klik "Atur Foto & Penjelasan" untuk menambahkan ringkasan atau foto sampul tanggal.`;
+    dom.dateDetailSummary.classList.add('is-empty');
+  } else {
+    dom.dateDetailSummary.textContent = 'Belum ada catatan atau ringkasan di tanggal ini.';
+    dom.dateDetailSummary.classList.add('is-empty');
+  }
+
+  const noteWord = dayNotes.length === 1 ? '1 catatan kegiatan' : `${dayNotes.length} catatan kegiatan`;
+  dom.dateDetailNotesMeta.textContent = `Tercatat ${noteWord} di tanggal ini.`;
+
+  if (notePhotos.length > 0) {
+    dom.dateGalleryBlock.hidden = false;
+    dom.dateGalleryGrid.innerHTML = notePhotos
+      .map(
+        (p) => `
+        <button type="button" class="date-gallery-thumb" data-gallery-url="${escapeHtml(p.url)}" data-gallery-caption="${escapeHtml(p.title)}" title="${escapeHtml(p.title)}">
+          <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.title)}" loading="lazy" />
+        </button>
+      `
+      )
+      .join('');
+  } else {
+    dom.dateGalleryBlock.hidden = true;
+    dom.dateGalleryGrid.innerHTML = '';
+  }
+}
+
+function toggleDateEditMode(editing) {
+  dom.dateViewSection.hidden = editing;
+  dom.dateEditForm.hidden = !editing;
+  if (editing) {
+    const highlight = state.dateHighlights?.[state.activeDateDetail] || {};
+    dom.dateSummaryInput.value = highlight.summary || '';
+    state.pendingDatePhotoData = '';
+    state.pendingDatePhotoRemoved = false;
+    dom.datePhotoInput.value = '';
+    updateDatePhotoPreview(highlight.photoUrl || '');
+    setTimeout(() => dom.dateSummaryInput.focus(), 60);
+  }
+}
+
+function openDateModal(dateYmd) {
+  state.activeDateDetail = dateYmd;
+  state.pendingDatePhotoData = '';
+  state.pendingDatePhotoRemoved = false;
+  renderDateModalView(dateYmd);
+  toggleDateEditMode(false);
+  openModal(dom.dateModalBackdrop);
 }
 
 /* =========================================================
@@ -689,6 +821,11 @@ function bindEvents() {
 
     if (action === 'add-on-date') {
       openNewNoteModal(actionEl.dataset.date);
+      return;
+    }
+
+    if (action === 'open-date-detail') {
+      openDateModal(actionEl.dataset.date);
       return;
     }
 
@@ -980,6 +1117,81 @@ function bindEvents() {
     }
   });
 
+  // Date Knot Detail Modal interactions
+  dom.dateDetailPhotoWrap.addEventListener('click', () => {
+    const src = dom.dateDetailPhotoImg.src;
+    if (src) openLightbox(src, formatDateIndonesian(state.activeDateDetail));
+  });
+
+  dom.dateGalleryGrid.addEventListener('click', (e) => {
+    const thumb = e.target.closest('[data-gallery-url]');
+    if (!thumb) return;
+    openLightbox(thumb.dataset.galleryUrl, thumb.dataset.galleryCaption || '');
+  });
+
+  dom.dateAddNoteBtn.addEventListener('click', () => {
+    const dateYmd = state.activeDateDetail;
+    closeModal(dom.dateModalBackdrop);
+    openNewNoteModal(dateYmd);
+  });
+
+  dom.openDateEditBtn.addEventListener('click', () => toggleDateEditMode(true));
+  dom.cancelDateEditBtn.addEventListener('click', () => toggleDateEditMode(false));
+
+  dom.triggerDatePhotoUploadBtn.addEventListener('click', () => dom.datePhotoInput.click());
+
+  dom.datePhotoInput.addEventListener('change', async () => {
+    const file = dom.datePhotoInput.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file);
+      state.pendingDatePhotoData = compressed;
+      state.pendingDatePhotoRemoved = false;
+      updateDatePhotoPreview(compressed);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  dom.removeDatePhotoBtn.addEventListener('click', () => {
+    state.pendingDatePhotoData = '';
+    state.pendingDatePhotoRemoved = true;
+    dom.datePhotoInput.value = '';
+    updateDatePhotoPreview('');
+  });
+
+  dom.dateEditForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const dateYmd = state.activeDateDetail;
+    if (!dateYmd) return;
+
+    dom.saveDateHighlightBtn.disabled = true;
+    const origText = dom.saveDateHighlightBtn.textContent;
+    dom.saveDateHighlightBtn.textContent = 'Menyimpan...';
+
+    try {
+      const payload = {
+        summary: dom.dateSummaryInput.value.trim()
+      };
+      if (state.pendingDatePhotoData) {
+        payload.photoData = state.pendingDatePhotoData;
+      } else if (state.pendingDatePhotoRemoved) {
+        payload.removePhoto = true;
+      }
+
+      await api.updateDateHighlight(dateYmd, payload);
+      await refreshFromServer();
+      renderDateModalView(dateYmd);
+      toggleDateEditMode(false);
+      showToast('Foto & penjelasan tanggal disimpan!');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      dom.saveDateHighlightBtn.disabled = false;
+      dom.saveDateHighlightBtn.textContent = origText;
+    }
+  });
+
   // Close modals via button / backdrop / Escape
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1023,12 +1235,32 @@ async function init() {
   await refreshFromServer(false);
 
   connectLiveEvents({
-    onSync: (msg) => {
-      refreshFromServer(true, msg.action);
+    onSync: (msg, fresh) => {
+      if (isTypingInTimeline()) return;
+      if (fresh) {
+        applyFreshState(fresh);
+        showSyncToast(msg.action);
+      } else {
+        refreshFromServer(true, msg.action);
+      }
     },
-    onConnectionChange: (connected) => {
+    onConnectionChange: (connected, storageMode) => {
       dom.syncPill.classList.toggle('offline', !connected);
-      dom.syncPill.querySelector('.sync-label').textContent = connected ? 'Live' : 'Menyambung...';
+      dom.syncPill.querySelector('.sync-label').textContent = connected
+        ? (storageMode === 'github' ? 'GitHub Sync' : 'Lokal')
+        : 'Menyambung...';
+    }
+  });
+
+  const manualSync = async () => {
+    await refreshFromServer();
+    showToast('Jurnal disinkronkan ulang.');
+  };
+  dom.syncPill.addEventListener('click', manualSync);
+  dom.syncPill.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      manualSync();
     }
   });
 }

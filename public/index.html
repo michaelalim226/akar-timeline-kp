@@ -39,9 +39,9 @@
       </a>
 
       <div class="topbar-actions">
-        <div class="sync-pill" id="syncPill" title="Sinkronisasi langsung antar teman">
+        <div class="sync-pill" id="syncPill" role="button" tabindex="0" title="Sinkronisasi antar teman — klik untuk refresh manual">
           <span class="sync-dot"></span>
-          <span class="sync-label">Live</span>
+          <span class="sync-label">Sync</span>
         </div>
 
         <!-- Active Member Switcher -->
@@ -505,6 +505,72 @@
           </p>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Date Knot Detail & Highlight -->
+  <div class="modal-backdrop" id="dateModalBackdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="dateModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="dateModalEyebrow">Simpul Tanggal KP</span>
+          <h2 id="dateModalTitle">Detail Tanggal</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="dateModalBackdrop" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="dateViewSection" class="modal-form date-detail-view">
+        <div class="date-detail-photo-wrap" id="dateDetailPhotoWrap" hidden>
+          <img id="dateDetailPhotoImg" alt="Foto sorotan tanggal KP" />
+        </div>
+
+        <p class="date-detail-summary" id="dateDetailSummary"></p>
+
+        <div class="date-detail-notes-meta" id="dateDetailNotesMeta"></div>
+
+        <div class="date-gallery-block" id="dateGalleryBlock" hidden>
+          <span class="date-gallery-label">Foto dari catatan di tanggal ini</span>
+          <div class="date-gallery-grid" id="dateGalleryGrid"></div>
+        </div>
+
+        <div class="modal-actions modal-actions-split">
+          <button type="button" class="btn btn-soft btn-sm" id="dateAddNoteBtn">
+            + Tambah Catatan
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="openDateEditBtn">
+            Atur Foto & Penjelasan
+          </button>
+        </div>
+      </div>
+
+      <form id="dateEditForm" class="modal-form" hidden>
+        <label class="field">
+          <span>Penjelasan Singkat Tanggal Ini</span>
+          <textarea id="dateSummaryInput" rows="4" placeholder="Ceritakan singkat inti kegiatan KP pada tanggal ini..." maxlength="1000"></textarea>
+        </label>
+
+        <div class="field">
+          <span>Foto Sorotan Tanggal (opsional)</span>
+          <div class="photo-upload-box" id="datePhotoUploadBox">
+            <input type="file" id="datePhotoInput" accept="image/*" hidden />
+            <div class="photo-upload-empty" id="datePhotoUploadEmpty">
+              <button type="button" class="btn btn-soft btn-sm" id="triggerDatePhotoUploadBtn">
+                Pilih Foto Tanggal
+              </button>
+              <span class="photo-hint">JPG/PNG/WEBP — otomatis dikompresi agar ringan</span>
+            </div>
+            <div class="photo-preview-wrap" id="datePhotoPreviewWrap" hidden>
+              <img id="datePhotoPreviewImg" alt="Preview foto tanggal" />
+              <button type="button" class="btn-remove-photo" id="removeDatePhotoBtn">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelDateEditBtn">Batal</button>
+          <button type="submit" class="btn btn-primary" id="saveDateHighlightBtn">Simpan</button>
+        </div>
+      </form>
     </div>
   </div>
 

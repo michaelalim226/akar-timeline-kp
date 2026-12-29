@@ -50,6 +50,12 @@ export const api = {
       { method: 'DELETE' }
     );
   },
+  updateDateHighlight(date, payload) {
+    return request(`/api/dates/${encodeURIComponent(date)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+  },
   resetEmpty() {
     return request('/api/reset-empty', { method: 'POST' });
   },
@@ -58,38 +64,82 @@ export const api = {
   }
 };
 
+/**
+ * Polling sync (Vercel serverless tidak mendukung SSE).
+ * Cek /api/state tiap ±12 detik + saat tab kembali fokus/terlihat.
+ */
 export function connectLiveEvents({ onSync, onConnectionChange }) {
-  let es = null;
-  let retryTimer = null;
+  const POLL_MS = 12000;
+  let timer = null;
+  let stopped = false;
+  let polling = false;
+  let lastSig = null;
+  let lastData = null;
 
-  function open() {
-    if (es) {
-      es.close();
-    }
-    es = new EventSource('/api/events');
-    es.onopen = () => onConnectionChange?.(true);
-    es.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data);
-        if (msg.type === 'sync') {
-          onSync?.(msg);
-        }
-      } catch {
-        // ignore malformed heartbeat
-      }
-    };
-    es.onerror = () => {
-      onConnectionChange?.(false);
-      es.close();
-      clearTimeout(retryTimer);
-      retryTimer = setTimeout(open, 4000);
-    };
+  const signature = (data) => JSON.stringify([data.group, data.members, data.notes, data.dateHighlights || {}]);
+
+  function detectAction(prev, next) {
+    if (!prev) return '';
+    if (next.notes.length > prev.notes.length) return 'note_created';
+    if (next.notes.length < prev.notes.length) return 'note_deleted';
+    if (next.members.length > prev.members.length) return 'member_added';
+    if (JSON.stringify(prev.group) !== JSON.stringify(next.group)) return 'group_updated';
+    if (JSON.stringify(prev.dateHighlights || {}) !== JSON.stringify(next.dateHighlights || {})) return 'date_updated';
+    const countComments = (d) => d.notes.reduce((n, x) => n + (x.comments?.length || 0), 0);
+    if (countComments(next) > countComments(prev)) return 'comment_added';
+    const reactSig = (d) => JSON.stringify(d.notes.map((x) => x.reactions || {}));
+    if (reactSig(prev) !== reactSig(next)) return 'reaction_updated';
+    return 'note_updated';
   }
 
-  open();
-  return () => {
-    clearTimeout(retryTimer);
-    if (es) es.close();
+  async function poll() {
+    if (stopped || polling) return;
+    polling = true;
+    try {
+      const res = await fetch('/api/state', {
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      onConnectionChange?.(true, data.storageMode);
+      const sig = signature(data);
+      if (lastSig !== null && sig !== lastSig) {
+        onSync?.({ type: 'sync', action: detectAction(lastData, data) }, data);
+      }
+      lastSig = sig;
+      lastData = data;
+    } catch {
+      onConnectionChange?.(false);
+    } finally {
+      polling = false;
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      await poll();
+      if (!stopped) schedule();
+    }, POLL_MS);
+  }
+
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') poll();
+  };
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('focus', onVisible);
+
+  poll();
+  schedule();
+
+  return {
+    refreshNow: poll,
+    stop() {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    }
   };
 }
 

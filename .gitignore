@@ -1,0 +1,7 @@
+node_modules/
+.qwen/
+.env
+.env.*
+.vercel/
+*.tmp
+npm-debug.log*
