@@ -241,6 +241,22 @@
       "comments": [],
       "createdAt": "2026-12-29T01:39:19.494Z",
       "updatedAt": "2026-12-29T01:39:19.494Z"
+    },
+    {
+      "id": "note_my81glem_541e1e",
+      "date": "2026-12-29",
+      "title": "tes",
+      "content": "tes",
+      "authorId": "mem_dimas",
+      "category": "Project",
+      "mood": "produktif",
+      "linkUrl": "",
+      "linkLabel": "",
+      "photoUrl": "",
+      "reactions": {},
+      "comments": [],
+      "createdAt": "2026-12-29T01:39:52.798Z",
+      "updatedAt": "2026-12-29T01:39:52.798Z"
     }
   ],
   "dateHighlights": {}
