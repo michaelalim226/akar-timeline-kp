@@ -75,15 +75,15 @@
     },
     {
       "id": "note_2",
-      "date": "2026-12-14",
-      "title": "Eksplorasi Design System & Audit Tampilan Lama",
-      "content": "Mengumpulkan screenshot modul lama dan mencatat pain points dari sisi pengguna internal. Mulai menyusun palet warna baru dan komponen form supaya konsisten di seluruh halaman.",
+      "date": "2026-12-01",
+      "title": "Induksi Part 1",
+      "content": "Zoom materi",
       "authorId": "mem_nadya",
       "category": "Riset",
       "mood": "produktif",
-      "linkUrl": "https://www.figma.com",
-      "linkLabel": "Board Audit UI KP",
-      "photoUrl": "",
+      "linkUrl": "",
+      "linkLabel": "",
+      "photoUrl": "/uploads/kp_my824049_d4588c2c.jpg",
       "reactions": {
         "💡": [
           "Raka Pratama",
@@ -92,7 +92,7 @@
       },
       "comments": [],
       "createdAt": "2026-12-14T14:20:00.000Z",
-      "updatedAt": "2026-12-14T14:20:00.000Z"
+      "updatedAt": "2026-12-29T01:58:06.126Z"
     },
     {
       "id": "note_3",
