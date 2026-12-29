@@ -356,18 +356,15 @@
         </div>
 
         <div class="field">
-          <span>Foto Dokumentasi (opsional)</span>
+          <span>Foto Dokumentasi (bisa pilih lebih dari 1)</span>
           <div class="photo-upload-box" id="photoUploadBox">
-            <input type="file" id="notePhotoInput" accept="image/*" hidden />
+            <input type="file" id="notePhotoInput" accept="image/*" multiple hidden />
+            <div class="date-photos-preview-grid" id="notePhotosPreviewGrid" hidden></div>
             <div class="photo-upload-empty" id="photoUploadEmpty">
               <button type="button" class="btn btn-soft btn-sm" id="triggerPhotoUploadBtn">
-                Pilih Foto Kegiatan
+                + Pilih Foto Kegiatan
               </button>
-              <span class="photo-hint">JPG/PNG/WEBP — otomatis dikompresi agar ringan dibuka teman-teman</span>
-            </div>
-            <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
-              <img id="photoPreviewImg" alt="Preview foto kegiatan" />
-              <button type="button" class="btn-remove-photo" id="removePhotoBtn">Hapus Foto</button>
+              <span class="photo-hint">Bisa pilih banyak foto sekaligus (JPG/PNG/WEBP — otomatis dikompresi)</span>
             </div>
           </div>
         </div>

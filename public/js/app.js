@@ -37,8 +37,8 @@ const state = {
   newlyCreatedId: '',
   selectedFormCategory: 'Project',
   selectedFormMood: 'produktif',
-  pendingPhotoData: '',
-  pendingPhotoRemoved: false,
+  pendingNotePhotosAdd: [],
+  pendingNotePhotosRemove: [],
   activeDateDetail: '',
   pendingDatePhotosAdd: [],
   pendingDatePhotosRemove: [],
@@ -113,10 +113,8 @@ const dom = {
   noteLinkLabelInput: document.getElementById('noteLinkLabelInput'),
   notePhotoInput: document.getElementById('notePhotoInput'),
   triggerPhotoUploadBtn: document.getElementById('triggerPhotoUploadBtn'),
+  notePhotosPreviewGrid: document.getElementById('notePhotosPreviewGrid'),
   photoUploadEmpty: document.getElementById('photoUploadEmpty'),
-  photoPreviewWrap: document.getElementById('photoPreviewWrap'),
-  photoPreviewImg: document.getElementById('photoPreviewImg'),
-  removePhotoBtn: document.getElementById('removePhotoBtn'),
   saveNoteSubmitBtn: document.getElementById('saveNoteSubmitBtn'),
 
   // Member Modal
@@ -451,16 +449,36 @@ function populateAuthorSelect(selectedId) {
   dom.quickNewAuthorRow.hidden = dom.noteAuthorSelect.value !== '__new__';
 }
 
-function updatePhotoPreview(src) {
-  if (src) {
-    dom.photoUploadEmpty.hidden = true;
-    dom.photoPreviewWrap.hidden = false;
-    dom.photoPreviewImg.src = src;
-  } else {
-    dom.photoUploadEmpty.hidden = false;
-    dom.photoPreviewWrap.hidden = true;
-    dom.photoPreviewImg.removeAttribute('src');
+function renderNotePhotosPreviewGrid() {
+  const editId = dom.noteEditId.value;
+  const note = editId ? state.notes.find((n) => n.id === editId) : null;
+  const removedSet = new Set(state.pendingNotePhotosRemove);
+  const existingUrls = getHighlightPhotos(note).filter((u) => !removedSet.has(u));
+  const items = [
+    ...existingUrls.map((url) => ({ kind: 'existing', url, src: url })),
+    ...state.pendingNotePhotosAdd.map((src, idx) => ({ kind: 'new', idx, src }))
+  ];
+
+  if (items.length === 0) {
+    dom.notePhotosPreviewGrid.hidden = true;
+    dom.notePhotosPreviewGrid.innerHTML = '';
+    return;
   }
+
+  dom.notePhotosPreviewGrid.hidden = false;
+  dom.notePhotosPreviewGrid.innerHTML = items
+    .map((item) => {
+      const attrs = item.kind === 'existing'
+        ? `data-note-remove-url="${escapeHtml(item.url)}"`
+        : `data-note-remove-idx="${item.idx}"`;
+      return `
+        <div class="date-photo-preview-item">
+          <img src="${escapeHtml(item.src)}" alt="Preview foto kegiatan" />
+          <button type="button" class="date-photo-remove-btn" ${attrs} title="Hapus foto ini">&times;</button>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 function openNewNoteModal(presetDate = '') {
@@ -477,10 +495,10 @@ function openNewNoteModal(presetDate = '') {
   dom.noteLinkLabelInput.value = '';
   state.selectedFormCategory = 'Project';
   state.selectedFormMood = 'produktif';
-  state.pendingPhotoData = '';
-  state.pendingPhotoRemoved = false;
+  state.pendingNotePhotosAdd = [];
+  state.pendingNotePhotosRemove = [];
   dom.notePhotoInput.value = '';
-  updatePhotoPreview('');
+  renderNotePhotosPreviewGrid();
   renderNoteModalPickers();
   openModal(dom.noteModalBackdrop);
   setTimeout(() => dom.noteTitleInput.focus(), 60);
@@ -500,10 +518,10 @@ function openEditNoteModal(noteId) {
   dom.noteLinkLabelInput.value = note.linkLabel || '';
   state.selectedFormCategory = note.category || 'Project';
   state.selectedFormMood = note.mood || 'produktif';
-  state.pendingPhotoData = '';
-  state.pendingPhotoRemoved = false;
+  state.pendingNotePhotosAdd = [];
+  state.pendingNotePhotosRemove = [];
   dom.notePhotoInput.value = '';
-  updatePhotoPreview(note.photoUrl || '');
+  renderNotePhotosPreviewGrid();
   renderNoteModalPickers();
   openModal(dom.noteModalBackdrop);
 }
@@ -592,7 +610,12 @@ function renderDateModalView(dateYmd) {
   const highlight = state.dateHighlights?.[dateYmd] || {};
   const highlightPhotos = getHighlightPhotos(highlight);
   const dayNotes = state.notes.filter((n) => n.date === dateYmd);
-  const notePhotos = dayNotes.filter((n) => n.photoUrl).map((n) => ({ url: n.photoUrl, title: n.title }));
+  const notePhotos = [];
+  for (const n of dayNotes) {
+    for (const url of getHighlightPhotos(n)) {
+      notePhotos.push({ url, title: n.title });
+    }
+  }
 
   dom.dateModalEyebrow.textContent = kpDay && kpDay > 0 ? `Simpul Akar · Hari ke-${kpDay} KP` : 'Simpul Tanggal KP';
   dom.dateModalTitle.textContent = formatDateIndonesian(dateYmd);
@@ -986,23 +1009,34 @@ function bindEvents() {
   dom.triggerPhotoUploadBtn.addEventListener('click', () => dom.notePhotoInput.click());
 
   dom.notePhotoInput.addEventListener('change', async () => {
-    const file = dom.notePhotoInput.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressImageFile(file);
-      state.pendingPhotoData = compressed;
-      state.pendingPhotoRemoved = false;
-      updatePhotoPreview(compressed);
-    } catch (err) {
-      showToast(err.message);
+    const files = Array.from(dom.notePhotoInput.files || []);
+    if (files.length === 0) return;
+    const remainingSlots = Math.max(0, 10 - state.pendingNotePhotosAdd.length);
+    if (files.length > remainingSlots) {
+      showToast(`Maksimal 10 foto baru sekali simpan (dipilih ${remainingSlots} pertama).`);
     }
+    for (const file of files.slice(0, remainingSlots)) {
+      try {
+        const compressed = await compressImageFile(file);
+        state.pendingNotePhotosAdd.push(compressed);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    dom.notePhotoInput.value = '';
+    renderNotePhotosPreviewGrid();
   });
 
-  dom.removePhotoBtn.addEventListener('click', () => {
-    state.pendingPhotoData = '';
-    state.pendingPhotoRemoved = true;
-    dom.notePhotoInput.value = '';
-    updatePhotoPreview('');
+  dom.notePhotosPreviewGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-note-remove-url], [data-note-remove-idx]');
+    if (!btn) return;
+    if (btn.dataset.noteRemoveUrl) {
+      state.pendingNotePhotosRemove.push(btn.dataset.noteRemoveUrl);
+    } else if (btn.dataset.noteRemoveIdx !== undefined) {
+      const idx = Number(btn.dataset.noteRemoveIdx);
+      if (!Number.isNaN(idx)) state.pendingNotePhotosAdd.splice(idx, 1);
+    }
+    renderNotePhotosPreviewGrid();
   });
 
   dom.noteForm.addEventListener('submit', async (e) => {
@@ -1032,14 +1066,10 @@ function bindEvents() {
         category: state.selectedFormCategory,
         mood: state.selectedFormMood,
         linkUrl: dom.noteLinkUrlInput.value.trim(),
-        linkLabel: dom.noteLinkLabelInput.value.trim()
+        linkLabel: dom.noteLinkLabelInput.value.trim(),
+        addPhotos: state.pendingNotePhotosAdd,
+        removePhotoUrls: state.pendingNotePhotosRemove
       };
-
-      if (state.pendingPhotoData) {
-        payload.photoData = state.pendingPhotoData;
-      } else if (state.pendingPhotoRemoved) {
-        payload.removePhoto = true;
-      }
 
       const editId = dom.noteEditId.value;
       let savedId = editId;

@@ -338,7 +338,10 @@ export function renderTimeline(container, state, groupedDates, options) {
       const highlightPhotos = Array.isArray(highlight?.photos)
         ? highlight.photos.filter(Boolean)
         : (highlight?.photoUrl ? [highlight.photoUrl] : []);
-      const notePhotosCount = group.notes.filter((n) => n.photoUrl).length;
+      const notePhotosCount = group.notes.reduce((sum, n) => {
+        const list = Array.isArray(n.photos) ? n.photos.filter(Boolean) : (n.photoUrl ? [n.photoUrl] : []);
+        return sum + list.length;
+      }, 0);
       const totalDatePhotos = highlightPhotos.length + notePhotosCount;
       const hasDatePhoto = totalDatePhotos > 0;
       const hasDateSummary = Boolean(highlight?.summary);
@@ -440,11 +443,29 @@ export function renderTimeline(container, state, groupedDates, options) {
             `
             : '';
 
-          const photoHtml = note.photoUrl
+          const notePhotos = Array.isArray(note.photos)
+            ? note.photos.filter(Boolean)
+            : (note.photoUrl ? [note.photoUrl] : []);
+          const photoHtml = notePhotos.length > 0
             ? `
-              <div class="note-photo-wrap" data-action="lightbox" data-photo-url="${escapeHtml(note.photoUrl)}" data-caption="${escapeHtml(note.title)}">
-                <img src="${escapeHtml(note.photoUrl)}" alt="${escapeHtml(note.title)}" loading="lazy" />
+              <div class="note-photo-wrap" data-action="lightbox" data-photo-url="${escapeHtml(notePhotos[0])}" data-caption="${escapeHtml(note.title)}">
+                <img src="${escapeHtml(notePhotos[0])}" alt="${escapeHtml(note.title)}" loading="lazy" />
               </div>
+              ${
+                notePhotos.length > 1
+                  ? `<div class="note-photo-gallery-grid">
+                      ${notePhotos
+                        .map(
+                          (url, idx) => `
+                          <button type="button" class="date-gallery-thumb" data-action="lightbox" data-photo-url="${escapeHtml(url)}" data-caption="${escapeHtml(note.title)} (${idx + 1}/${notePhotos.length})">
+                            <img src="${escapeHtml(url)}" alt="${escapeHtml(note.title)} ${idx + 1}" loading="lazy" />
+                          </button>
+                        `
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
             `
             : '';
 

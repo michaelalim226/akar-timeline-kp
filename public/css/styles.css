@@ -1336,6 +1336,14 @@ body {
   transform: scale(1.02);
 }
 
+.note-photo-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 7px;
+  margin-top: -4px;
+  margin-bottom: 12px;
+}
+
 /* Reactions & Card Footer */
 .note-footer {
   padding-top: 11px;
