@@ -335,11 +335,16 @@ export function renderTimeline(container, state, groupedDates, options) {
       const dayBadge = kpDay && kpDay > 0 ? `Hari ke-${kpDay} KP` : formatShortDateIndonesian(group.date);
       const noteWord = group.notes.length === 1 ? '1 catatan' : `${group.notes.length} catatan`;
       const highlight = state.dateHighlights?.[group.date];
-      const hasDatePhoto = Boolean(highlight?.photoUrl || group.notes.some((n) => n.photoUrl));
+      const highlightPhotos = Array.isArray(highlight?.photos)
+        ? highlight.photos.filter(Boolean)
+        : (highlight?.photoUrl ? [highlight.photoUrl] : []);
+      const notePhotosCount = group.notes.filter((n) => n.photoUrl).length;
+      const totalDatePhotos = highlightPhotos.length + notePhotosCount;
+      const hasDatePhoto = totalDatePhotos > 0;
       const hasDateSummary = Boolean(highlight?.summary);
       const hasDateExtra = hasDatePhoto || hasDateSummary;
       const dateIndicatorHtml = hasDateExtra
-        ? `<span class="date-knot-indicator" title="${hasDatePhoto ? 'Ada foto & penjelasan — klik untuk melihat' : 'Ada penjelasan tanggal — klik untuk melihat'}">${hasDatePhoto ? '📷' : '📝'}</span>`
+        ? `<span class="date-knot-indicator" title="${hasDatePhoto ? `Ada ${totalDatePhotos} foto — klik untuk melihat` : 'Ada penjelasan tanggal — klik untuk melihat'}">${hasDatePhoto ? (totalDatePhotos > 1 ? `📷 ${totalDatePhotos}` : '📷') : '📝'}</span>`
         : '';
 
       const notesHtml = group.notes

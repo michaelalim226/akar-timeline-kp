@@ -524,6 +524,8 @@
           <img id="dateDetailPhotoImg" alt="Foto sorotan tanggal KP" />
         </div>
 
+        <div class="date-highlight-gallery-grid" id="dateHighlightGalleryGrid" hidden></div>
+
         <p class="date-detail-summary" id="dateDetailSummary"></p>
 
         <div class="date-detail-notes-meta" id="dateDetailNotesMeta"></div>
@@ -550,18 +552,15 @@
         </label>
 
         <div class="field">
-          <span>Foto Sorotan Tanggal (opsional)</span>
+          <span>Foto Sorotan Tanggal (bisa pilih lebih dari 1)</span>
           <div class="photo-upload-box" id="datePhotoUploadBox">
-            <input type="file" id="datePhotoInput" accept="image/*" hidden />
+            <input type="file" id="datePhotoInput" accept="image/*" multiple hidden />
+            <div class="date-photos-preview-grid" id="datePhotosPreviewGrid" hidden></div>
             <div class="photo-upload-empty" id="datePhotoUploadEmpty">
               <button type="button" class="btn btn-soft btn-sm" id="triggerDatePhotoUploadBtn">
-                Pilih Foto Tanggal
+                + Pilih Foto Tanggal
               </button>
-              <span class="photo-hint">JPG/PNG/WEBP — otomatis dikompresi agar ringan</span>
-            </div>
-            <div class="photo-preview-wrap" id="datePhotoPreviewWrap" hidden>
-              <img id="datePhotoPreviewImg" alt="Preview foto tanggal" />
-              <button type="button" class="btn-remove-photo" id="removeDatePhotoBtn">Hapus Foto</button>
+              <span class="photo-hint">Bisa pilih banyak foto sekaligus (JPG/PNG/WEBP — otomatis dikompresi)</span>
             </div>
           </div>
         </div>

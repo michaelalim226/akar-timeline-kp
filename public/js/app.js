@@ -40,8 +40,8 @@ const state = {
   pendingPhotoData: '',
   pendingPhotoRemoved: false,
   activeDateDetail: '',
-  pendingDatePhotoData: '',
-  pendingDatePhotoRemoved: false,
+  pendingDatePhotosAdd: [],
+  pendingDatePhotosRemove: [],
   selectedMemberColor: MEMBER_COLOR_SWATCHES[0]
 };
 
@@ -150,6 +150,7 @@ const dom = {
   dateViewSection: document.getElementById('dateViewSection'),
   dateDetailPhotoWrap: document.getElementById('dateDetailPhotoWrap'),
   dateDetailPhotoImg: document.getElementById('dateDetailPhotoImg'),
+  dateHighlightGalleryGrid: document.getElementById('dateHighlightGalleryGrid'),
   dateDetailSummary: document.getElementById('dateDetailSummary'),
   dateDetailNotesMeta: document.getElementById('dateDetailNotesMeta'),
   dateGalleryBlock: document.getElementById('dateGalleryBlock'),
@@ -160,10 +161,8 @@ const dom = {
   dateSummaryInput: document.getElementById('dateSummaryInput'),
   datePhotoInput: document.getElementById('datePhotoInput'),
   triggerDatePhotoUploadBtn: document.getElementById('triggerDatePhotoUploadBtn'),
+  datePhotosPreviewGrid: document.getElementById('datePhotosPreviewGrid'),
   datePhotoUploadEmpty: document.getElementById('datePhotoUploadEmpty'),
-  datePhotoPreviewWrap: document.getElementById('datePhotoPreviewWrap'),
-  datePhotoPreviewImg: document.getElementById('datePhotoPreviewImg'),
-  removeDatePhotoBtn: document.getElementById('removeDatePhotoBtn'),
   cancelDateEditBtn: document.getElementById('cancelDateEditBtn'),
   saveDateHighlightBtn: document.getElementById('saveDateHighlightBtn'),
 
@@ -551,41 +550,83 @@ function openLightbox(url, caption = '') {
   document.body.style.overflow = 'hidden';
 }
 
-function updateDatePhotoPreview(src) {
-  if (src) {
-    dom.datePhotoUploadEmpty.hidden = true;
-    dom.datePhotoPreviewWrap.hidden = false;
-    dom.datePhotoPreviewImg.src = src;
-  } else {
-    dom.datePhotoUploadEmpty.hidden = false;
-    dom.datePhotoPreviewWrap.hidden = true;
-    dom.datePhotoPreviewImg.removeAttribute('src');
+function getHighlightPhotos(highlight) {
+  if (!highlight || typeof highlight !== 'object') return [];
+  if (Array.isArray(highlight.photos)) return highlight.photos.filter(Boolean);
+  return highlight.photoUrl ? [highlight.photoUrl] : [];
+}
+
+function renderDatePhotosPreviewGrid() {
+  const highlight = state.dateHighlights?.[state.activeDateDetail] || {};
+  const removedSet = new Set(state.pendingDatePhotosRemove);
+  const existingUrls = getHighlightPhotos(highlight).filter((u) => !removedSet.has(u));
+  const items = [
+    ...existingUrls.map((url) => ({ kind: 'existing', url, src: url })),
+    ...state.pendingDatePhotosAdd.map((src, idx) => ({ kind: 'new', idx, src }))
+  ];
+
+  if (items.length === 0) {
+    dom.datePhotosPreviewGrid.hidden = true;
+    dom.datePhotosPreviewGrid.innerHTML = '';
+    return;
   }
+
+  dom.datePhotosPreviewGrid.hidden = false;
+  dom.datePhotosPreviewGrid.innerHTML = items
+    .map((item) => {
+      const attrs = item.kind === 'existing'
+        ? `data-remove-existing-url="${escapeHtml(item.url)}"`
+        : `data-remove-new-idx="${item.idx}"`;
+      return `
+        <div class="date-photo-preview-item">
+          <img src="${escapeHtml(item.src)}" alt="Preview foto tanggal" />
+          <button type="button" class="date-photo-remove-btn" ${attrs} title="Hapus foto ini">&times;</button>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 function renderDateModalView(dateYmd) {
   const kpDay = calculateKpDay(state.group.startDate, dateYmd);
   const highlight = state.dateHighlights?.[dateYmd] || {};
+  const highlightPhotos = getHighlightPhotos(highlight);
   const dayNotes = state.notes.filter((n) => n.date === dateYmd);
   const notePhotos = dayNotes.filter((n) => n.photoUrl).map((n) => ({ url: n.photoUrl, title: n.title }));
 
   dom.dateModalEyebrow.textContent = kpDay && kpDay > 0 ? `Simpul Akar · Hari ke-${kpDay} KP` : 'Simpul Tanggal KP';
   dom.dateModalTitle.textContent = formatDateIndonesian(dateYmd);
 
-  if (highlight.photoUrl) {
+  if (highlightPhotos.length > 0) {
     dom.dateDetailPhotoWrap.hidden = false;
-    dom.dateDetailPhotoImg.src = highlight.photoUrl;
+    dom.dateDetailPhotoImg.src = highlightPhotos[0];
     dom.dateDetailPhotoImg.alt = `Foto tanggal ${formatDateIndonesian(dateYmd)}`;
   } else {
     dom.dateDetailPhotoWrap.hidden = true;
     dom.dateDetailPhotoImg.removeAttribute('src');
   }
 
+  if (highlightPhotos.length > 1) {
+    dom.dateHighlightGalleryGrid.hidden = false;
+    dom.dateHighlightGalleryGrid.innerHTML = highlightPhotos
+      .map(
+        (url, i) => `
+        <button type="button" class="date-gallery-thumb" data-highlight-url="${escapeHtml(url)}" data-highlight-caption="${escapeHtml(formatDateIndonesian(dateYmd))} (Foto ${i + 1})">
+          <img src="${escapeHtml(url)}" alt="Foto ${i + 1} tanggal ${escapeHtml(formatDateIndonesian(dateYmd))}" loading="lazy" />
+        </button>
+      `
+      )
+      .join('');
+  } else {
+    dom.dateHighlightGalleryGrid.hidden = true;
+    dom.dateHighlightGalleryGrid.innerHTML = '';
+  }
+
   if (highlight.summary) {
     dom.dateDetailSummary.textContent = highlight.summary;
     dom.dateDetailSummary.classList.remove('is-empty');
   } else if (dayNotes.length > 0) {
-    dom.dateDetailSummary.textContent = `Belum ada penjelasan singkat khusus untuk tanggal ini. Klik "Atur Foto & Penjelasan" untuk menambahkan ringkasan atau foto sampul tanggal.`;
+    dom.dateDetailSummary.textContent = `Belum ada penjelasan singkat khusus untuk tanggal ini. Klik "Atur Foto & Penjelasan" untuk menambahkan ringkasan atau foto tanggal.`;
     dom.dateDetailSummary.classList.add('is-empty');
   } else {
     dom.dateDetailSummary.textContent = 'Belum ada catatan atau ringkasan di tanggal ini.';
@@ -593,7 +634,8 @@ function renderDateModalView(dateYmd) {
   }
 
   const noteWord = dayNotes.length === 1 ? '1 catatan kegiatan' : `${dayNotes.length} catatan kegiatan`;
-  dom.dateDetailNotesMeta.textContent = `Tercatat ${noteWord} di tanggal ini.`;
+  const photoWord = highlightPhotos.length > 0 ? ` · ${highlightPhotos.length} foto tanggal` : '';
+  dom.dateDetailNotesMeta.textContent = `Tercatat ${noteWord} di tanggal ini${photoWord}.`;
 
   if (notePhotos.length > 0) {
     dom.dateGalleryBlock.hidden = false;
@@ -618,18 +660,18 @@ function toggleDateEditMode(editing) {
   if (editing) {
     const highlight = state.dateHighlights?.[state.activeDateDetail] || {};
     dom.dateSummaryInput.value = highlight.summary || '';
-    state.pendingDatePhotoData = '';
-    state.pendingDatePhotoRemoved = false;
+    state.pendingDatePhotosAdd = [];
+    state.pendingDatePhotosRemove = [];
     dom.datePhotoInput.value = '';
-    updateDatePhotoPreview(highlight.photoUrl || '');
+    renderDatePhotosPreviewGrid();
     setTimeout(() => dom.dateSummaryInput.focus(), 60);
   }
 }
 
 function openDateModal(dateYmd) {
   state.activeDateDetail = dateYmd;
-  state.pendingDatePhotoData = '';
-  state.pendingDatePhotoRemoved = false;
+  state.pendingDatePhotosAdd = [];
+  state.pendingDatePhotosRemove = [];
   renderDateModalView(dateYmd);
   toggleDateEditMode(false);
   openModal(dom.dateModalBackdrop);
@@ -1123,6 +1165,12 @@ function bindEvents() {
     if (src) openLightbox(src, formatDateIndonesian(state.activeDateDetail));
   });
 
+  dom.dateHighlightGalleryGrid.addEventListener('click', (e) => {
+    const thumb = e.target.closest('[data-highlight-url]');
+    if (!thumb) return;
+    openLightbox(thumb.dataset.highlightUrl, thumb.dataset.highlightCaption || '');
+  });
+
   dom.dateGalleryGrid.addEventListener('click', (e) => {
     const thumb = e.target.closest('[data-gallery-url]');
     if (!thumb) return;
@@ -1141,23 +1189,35 @@ function bindEvents() {
   dom.triggerDatePhotoUploadBtn.addEventListener('click', () => dom.datePhotoInput.click());
 
   dom.datePhotoInput.addEventListener('change', async () => {
-    const file = dom.datePhotoInput.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressImageFile(file);
-      state.pendingDatePhotoData = compressed;
-      state.pendingDatePhotoRemoved = false;
-      updateDatePhotoPreview(compressed);
-    } catch (err) {
-      showToast(err.message);
+    const files = Array.from(dom.datePhotoInput.files || []);
+    if (files.length === 0) return;
+    const remainingSlots = Math.max(0, 10 - state.pendingDatePhotosAdd.length);
+    if (files.length > remainingSlots) {
+      showToast(`Maksimal 10 foto baru sekali simpan (dipilih ${remainingSlots} pertama).`);
     }
+    const batch = files.slice(0, remainingSlots);
+    for (const file of batch) {
+      try {
+        const compressed = await compressImageFile(file);
+        state.pendingDatePhotosAdd.push(compressed);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    dom.datePhotoInput.value = '';
+    renderDatePhotosPreviewGrid();
   });
 
-  dom.removeDatePhotoBtn.addEventListener('click', () => {
-    state.pendingDatePhotoData = '';
-    state.pendingDatePhotoRemoved = true;
-    dom.datePhotoInput.value = '';
-    updateDatePhotoPreview('');
+  dom.datePhotosPreviewGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-existing-url], [data-remove-new-idx]');
+    if (!btn) return;
+    if (btn.dataset.removeExistingUrl) {
+      state.pendingDatePhotosRemove.push(btn.dataset.removeExistingUrl);
+    } else if (btn.dataset.removeNewIdx !== undefined) {
+      const idx = Number(btn.dataset.removeNewIdx);
+      if (!Number.isNaN(idx)) state.pendingDatePhotosAdd.splice(idx, 1);
+    }
+    renderDatePhotosPreviewGrid();
   });
 
   dom.dateEditForm.addEventListener('submit', async (e) => {
@@ -1171,15 +1231,14 @@ function bindEvents() {
 
     try {
       const payload = {
-        summary: dom.dateSummaryInput.value.trim()
+        summary: dom.dateSummaryInput.value.trim(),
+        addPhotos: state.pendingDatePhotosAdd,
+        removePhotoUrls: state.pendingDatePhotosRemove
       };
-      if (state.pendingDatePhotoData) {
-        payload.photoData = state.pendingDatePhotoData;
-      } else if (state.pendingDatePhotoRemoved) {
-        payload.removePhoto = true;
-      }
 
       await api.updateDateHighlight(dateYmd, payload);
+      state.pendingDatePhotosAdd = [];
+      state.pendingDatePhotosRemove = [];
       await refreshFromServer();
       renderDateModalView(dateYmd);
       toggleDateEditMode(false);
