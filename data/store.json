@@ -157,15 +157,15 @@
     },
     {
       "id": "note_5",
-      "date": "2026-12-21",
-      "title": "Slicing Halaman Dashboard & Filter Tanggal Interaktif",
-      "content": "Mengubah hasil wireframe menjadi komponen responsif. Menambahkan filter cepat berdasarkan anggota dan kategori, plus state kosong yang ramah ketika belum ada catatan.",
+      "date": "2026-12-16",
+      "title": "Zoom Materi Teknik Berkomunikasi",
+      "content": "webinar meliputi Teknik berkomunikasi efektif di lingkungan kerja khususnya dalam menyampaikan informasi di depan publik rapat Cara menempatkan pembicaraan pada bagian awal dan akhir penyampaian materi agar mudah menarik perhatian audiens antara lain pembukaan dengan salam sapaan pertanyaan pemantik atau cerita singkat hook serta penutupan dengan rangkuman pesan utama dan kalimat penutup yang berkesan Teknik pelafalan artikulasi agar pesan terdengar jelas tegas dan tidak menimbulkan salah tafsir Pengaturan level suara volume intonasi tempo bicara dan jeda agar penyampaian materi terdengar percaya diri tidak monoton dan mudah diikuti oleh audiens Etika dan norma kesopanan dalam berkomunikasi termasuk saat mengikuti meeting virtual mengikuti acara sampai selesai menjaga sikap dan tidak memotong pembicaraan",
       "authorId": "mem_nadya",
       "category": "Project",
       "mood": "semangat",
       "linkUrl": "",
       "linkLabel": "",
-      "photoUrl": "",
+      "photoUrl": "/uploads/kp_my832kif_de9c2738.jpg",
       "reactions": {
         "👏": [
           "Raka Pratama"
@@ -173,7 +173,10 @@
       },
       "comments": [],
       "createdAt": "2026-12-21T16:30:00.000Z",
-      "updatedAt": "2026-12-21T16:30:00.000Z"
+      "updatedAt": "2026-12-29T02:24:58.887Z",
+      "photos": [
+        "/uploads/kp_my832kif_de9c2738.jpg"
+      ]
     },
     {
       "id": "note_6",
