@@ -271,6 +271,25 @@
       "comments": [],
       "createdAt": "2026-12-29T02:37:49.046Z",
       "updatedAt": "2026-12-29T02:39:01.364Z"
+    },
+    {
+      "id": "note_my9r4ku0_707184",
+      "date": "2026-12-29",
+      "title": "belajar esp32 part 2",
+      "content": "- menyelesaikan permasalahan kebutuhan supply power eksternal menggunakan esp32 lain. hasilnya rangkaian berfungsi dan esp32 mampu menerima perintah dari dashboard website melalui MQTT EMQX\n- uji coba menambahkan sensor ultrasonik HY-SRF05 dan sensor cahaya BH1750FVI ke rangkaian. hasilnya gagal dikarenakan kedua sensor tersebut tidak berfungsi",
+      "authorId": "mem_raka",
+      "category": "Project",
+      "mood": "produktif",
+      "linkUrl": "",
+      "linkLabel": "",
+      "photos": [
+        "/uploads/kp_my9r4k0n_793c733c.jpg"
+      ],
+      "photoUrl": "/uploads/kp_my9r4k0n_793c733c.jpg",
+      "reactions": {},
+      "comments": [],
+      "createdAt": "2026-12-30T06:26:08.376Z",
+      "updatedAt": "2026-12-30T06:26:08.376Z"
     }
   ],
   "dateHighlights": {}
