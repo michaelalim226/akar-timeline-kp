@@ -256,7 +256,7 @@
     {
       "id": "note_my83j3p2_1626ff",
       "date": "2026-12-28",
-      "title": "belajar esp32",
+      "title": "belajar esp32 part1",
       "content": "uji coba menghubungkan esp32 dengan 4 relay module\nkendala: membutuhkan supply 5v eksternal karena kalo dari esp32 saja tidak cukup",
       "authorId": "mem_raka",
       "category": "Project",
@@ -270,7 +270,7 @@
       "reactions": {},
       "comments": [],
       "createdAt": "2026-12-29T02:37:49.046Z",
-      "updatedAt": "2026-12-29T02:39:01.364Z"
+      "updatedAt": "2026-12-31T01:37:49.561Z"
     },
     {
       "id": "note_my9r4ku0_707184",
